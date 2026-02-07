@@ -14,27 +14,22 @@ export const AppNavigator: React.FC = () => {
             <Stack.Navigator
                 initialRouteName="ChatList"
                 screenOptions={{
-                    headerStyle: {
-                        backgroundColor: theme.colors.primary,
-                    },
-                    headerTintColor: theme.colors.white,
-                    headerTitleStyle: {
-                        fontWeight: 'bold',
-                    },
+                    headerShown: false, // Hide default headers
+                    animation: 'slide_from_right', // Smooth transitions
                     contentStyle: {
                         backgroundColor: theme.colors.background,
                     },
+                    statusBarStyle: 'light', // Match dark theme
                 }}
             >
                 <Stack.Screen
                     name="ChatList"
                     component={ChatListScreen}
-                    options={{ title: 'Chats' }}
                 />
                 <Stack.Screen
                     name="ChatDetail"
                     component={ChatDetailScreen}
-                    options={({ route }) => ({ title: route.params.name })}
+                    options={{ headerShown: false }}
                 />
             </Stack.Navigator>
         </NavigationContainer>

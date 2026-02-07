@@ -1,21 +1,29 @@
 import { Theme } from '../types/theme';
 
 export const colors = {
-    primary: '#26A69A',
-    secondary: '#40302A',
-    background: '#322824',
-    surface: '#40302A',
+    // Premium Dark background (Soft, not pure black) - Warm Dark Grey
+    background: '#121212',
+    surface: '#1E1E1E', // Slightly lighter for cards
+
+    // Primary Accent - Keeping the Teal vibe but refined
+    primary: '#1ED5B6',
+    secondary: '#2C2C2C',
+
+    // High Contrast Text
     text: '#FFFFFF',
-    textSecondary: '#D7CCC8',
-    border: '#5D4037',
-    error: '#EF5350',
+    textSecondary: '#B0B0B0',
+
+    // UI Elements
+    border: '#2C2C2C',
+    error: '#CF6679',
     success: '#66BB6A',
     white: '#FFFFFF',
     black: '#000000',
-    // Specific UI colors
-    bubbleMy: '#EFEBE9', // Very soft brown/cream
-    bubbleMyText: '#3E2723', // Dark brown text
-    bubbleOther: '#4E342E', // Darker brown for other's bubble
+
+    // Chat Bubbles
+    bubbleMy: '#26A69A', // Muted Teal for my messages
+    bubbleMyText: '#FFFFFF',
+    bubbleOther: '#2C2C2C', // Dark Grey for others
     bubbleOtherText: '#FFFFFF',
 };
 
@@ -28,20 +36,43 @@ export const spacing = {
     xxl: 40,
 };
 
+export const typography = {
+    h1: {
+        fontSize: 24,
+        fontWeight: 'bold' as const,
+        color: colors.text,
+    },
+    h2: {
+        fontSize: 18,
+        fontWeight: '600' as const,
+        color: colors.text,
+    },
+    body: {
+        fontSize: 16,
+        fontWeight: 'normal' as const,
+        color: colors.text,
+    },
+    caption: {
+        fontSize: 14,
+        fontWeight: 'normal' as const,
+        color: colors.textSecondary,
+    },
+};
+
 export const shadows = {
     soft: {
         shadowColor: '#000000',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 6,
-        elevation: 3,
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+        elevation: 2,
     },
     medium: {
         shadowColor: '#000000',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 6,
+        shadowOpacity: 0.2,
+        shadowRadius: 12,
+        elevation: 5,
     },
 };
 
@@ -49,4 +80,5 @@ export const theme: Theme = {
     colors,
     spacing,
     shadows,
+    typography,
 };

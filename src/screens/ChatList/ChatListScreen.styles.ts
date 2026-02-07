@@ -21,13 +21,11 @@ export const styles = StyleSheet.create({
         padding: theme.spacing.xl,
     },
     emptyText: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: theme.colors.text,
+        ...theme.typography.h2,
         marginBottom: theme.spacing.s,
     },
     emptySubtext: {
-        fontSize: 14,
+        ...theme.typography.body,
         color: theme.colors.textSecondary,
         textAlign: 'center',
     },

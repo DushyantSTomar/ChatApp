@@ -8,18 +8,20 @@ export const styles = StyleSheet.create({
         backgroundColor: 'transparent',
         alignItems: 'center',
         marginBottom: theme.spacing.s,
-        marginHorizontal: theme.spacing.s,
+        marginHorizontal: theme.spacing.m,
     },
     input: {
         flex: 1,
         backgroundColor: theme.colors.surface,
-        borderRadius: 25,
+        borderRadius: 24,
         paddingHorizontal: theme.spacing.m,
-        paddingVertical: theme.spacing.m,
+        paddingVertical: 12, // Comfortable touch area
         marginRight: theme.spacing.s,
         fontSize: 16,
         color: theme.colors.text,
         maxHeight: 100,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.05)', // Subtle border
         // Shadows
         ...theme.shadows.medium,
     },
@@ -38,8 +40,11 @@ export const styles = StyleSheet.create({
         opacity: 0.5,
     },
     sendButtonText: {
-        color: theme.colors.black, // Dark text on teal accent
+        color: theme.colors.black, // Dark text on teal accent (High Contrast)
         fontWeight: 'bold',
         fontSize: 12,
+    },
+    disabledButtonText: {
+        color: theme.colors.textSecondary, // Light gray on dark surface
     },
 });

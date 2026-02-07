@@ -39,7 +39,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({ onSend, isSending = 
                 {isSending ? (
                     <ActivityIndicator size="small" color={theme.colors.white} />
                 ) : (
-                    <Text style={styles.sendButtonText}>Send</Text>
+                    <Text style={[styles.sendButtonText, isDisabled && styles.disabledButtonText]}>Send</Text>
                 )}
             </TouchableOpacity>
         </View>

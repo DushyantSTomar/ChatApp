@@ -43,8 +43,16 @@ export interface Shadows {
   };
 }
 
+export interface Typography {
+  h1: { fontSize: number; fontWeight: 'bold' | '600' | 'normal'; color: string };
+  h2: { fontSize: number; fontWeight: 'bold' | '600' | 'normal'; color: string };
+  body: { fontSize: number; fontWeight: 'normal'; color: string };
+  caption: { fontSize: number; fontWeight: 'normal'; color: string };
+}
+
 export interface Theme {
   colors: Colors;
   spacing: Spacing;
   shadows: Shadows;
+  typography: Typography;
 }

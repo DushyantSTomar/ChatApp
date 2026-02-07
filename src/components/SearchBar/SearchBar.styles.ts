@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: theme.colors.surface,
-        borderRadius: 20,
+        borderRadius: 24, // Pill shape
         paddingHorizontal: theme.spacing.m,
         height: 48,
         // Shadows

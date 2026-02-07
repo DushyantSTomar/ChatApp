@@ -9,9 +9,17 @@ interface MessageListProps {
 }
 
 export const MessageList: React.FC<MessageListProps> = ({ messages }) => {
-    const renderItem = ({ item }: { item: Message }) => (
-        <MessageBubble message={item} />
-    );
+    const renderItem = ({ item, index }: { item: Message; index: number }) => {
+        const nextMessage = messages[index + 1];
+        const isNextSameSender = nextMessage && nextMessage.senderId === item.senderId;
+
+        return (
+            <MessageBubble
+                message={item}
+                isNextSameSender={!!isNextSameSender}
+            />
+        );
+    };
 
     const renderEmptyState = () => (
         <View style={styles.emptyContainer}>

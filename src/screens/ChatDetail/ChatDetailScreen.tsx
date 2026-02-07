@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { KeyboardAvoidingView, Platform, LayoutAnimation, UIManager } from 'react-native';
+import { KeyboardAvoidingView, Platform, LayoutAnimation, UIManager, View, Text, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { RouteProp, useRoute } from '@react-navigation/native';
+import { RouteProp, useRoute, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigation/types';
 import { styles } from './ChatDetailScreen.styles';
+import { theme } from '../../theme';
 import { Message } from '../../types/chat';
 import { MessageList } from '../../components/MessageList/MessageList';
 import { MessageInput } from '../../components/MessageInput/MessageInput';
+import { BackArrowIcon } from '../../components/Icons/BackArrowIcon';
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -25,38 +27,68 @@ const MOCK_MESSAGES: Message[] = [
 
 export const ChatDetailScreen: React.FC = () => {
     const route = useRoute<ChatDetailRouteProp>();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const navigation = useNavigation();
     const { chatId, name } = route.params;
 
     const [messages, setMessages] = useState<Message[]>([]);
     const [isSending, setIsSending] = useState(false);
 
     useEffect(() => {
-        // Simulate loading messages
         setMessages(MOCK_MESSAGES);
     }, []);
 
-    const handleSend = (text: string) => {
+    const handleSend = async (text: string) => {
+        if (!text.trim()) return;
+
+        const tempId = Date.now().toString();
+        const newMessage: Message = {
+            id: tempId,
+            text: text,
+            senderId: 'me',
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isMyMessage: true
+        };
+
+        // Optimistic Update
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        setMessages(prev => [...prev, newMessage]);
         setIsSending(true);
 
-        // Simulate network request
-        setTimeout(() => {
-            const newMessage: Message = {
-                id: Date.now().toString(),
-                text: text,
-                senderId: 'me',
-                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                isMyMessage: true
-            };
-
-            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-            setMessages(prev => [...prev, newMessage]);
+        try {
+            console.log('Sending Message:', { chatId, senderId: 1, text });
+            const { sendMessage } = require('../../api/chatApi');
+            const SENDER_ID = 1; // Temporary hardcoded valid ID
+            await sendMessage(chatId, SENDER_ID, text);
+        } catch (error) {
+            console.error('Failed to send message', error);
+            // Optionally remove the message or show error
+        } finally {
             setIsSending(false);
-        }, 1000);
+        }
+    };
+
+    const [imageError, setImageError] = useState(false);
+    const avatarUrl = `https://api.dicebear.com/7.x/adventurer/png?seed=${encodeURIComponent(name)}`;
+
+    const handleGoBack = () => {
+        navigation.goBack();
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
+            <View style={styles.header}>
+                <TouchableOpacity onPress={handleGoBack} style={styles.backButton} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                    <BackArrowIcon size={24} color={theme.colors.primary} />
+                </TouchableOpacity>
+                <View style={styles.headerAvatar}>
+                    <Image
+                        source={{ uri: avatarUrl }}
+                        style={{ width: '100%', height: '100%' }}
+                    />
+                </View>
+                <Text style={styles.headerName} numberOfLines={1}>{name}</Text>
+            </View>
+
             <KeyboardAvoidingView
                 style={styles.keyboardAvoiding}
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}

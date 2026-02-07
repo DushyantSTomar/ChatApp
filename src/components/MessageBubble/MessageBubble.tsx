@@ -5,15 +5,17 @@ import { styles } from './MessageBubble.styles';
 
 interface MessageBubbleProps {
     message: Message;
+    isNextSameSender?: boolean;
 }
 
-export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
+export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isNextSameSender }) => {
     const isMyMessage = message.isMyMessage;
 
     return (
         <View style={[
             styles.container,
-            isMyMessage ? styles.myMessage : styles.theirMessage
+            isMyMessage ? styles.myMessage : styles.theirMessage,
+            isNextSameSender && styles.groupedBubble // Tight spacing if grouped
         ]}>
             <Text style={[
                 styles.text,

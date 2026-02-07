@@ -26,8 +26,7 @@ export const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     avatarText: {
-        fontSize: 20,
-        fontWeight: 'bold',
+        ...theme.typography.h2,
         color: theme.colors.primary,
     },
     contentContainer: {
@@ -40,14 +39,12 @@ export const styles = StyleSheet.create({
         marginBottom: theme.spacing.xs,
     },
     name: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: theme.colors.text,
+        ...theme.typography.h2,
         flex: 1,
     },
     timestamp: {
-        fontSize: 12,
-        color: theme.colors.textSecondary,
+        ...theme.typography.caption,
+        fontSize: 12, // Override for smaller timestamp
         marginLeft: theme.spacing.s,
         fontWeight: '500',
     },
@@ -56,20 +53,19 @@ export const styles = StyleSheet.create({
         alignItems: 'center',
     },
     messageText: {
-        fontSize: 14,
-        color: theme.colors.textSecondary,
+        ...theme.typography.caption,
         flex: 1,
         lineHeight: 20,
     },
     unreadBadge: {
         backgroundColor: theme.colors.primary,
-        borderRadius: 12,
-        minWidth: 24,
-        height: 24,
+        borderRadius: 10,
+        minWidth: 20,
+        height: 20,
         justifyContent: 'center',
         alignItems: 'center',
         marginLeft: theme.spacing.s,
-        paddingHorizontal: 6,
+        paddingHorizontal: 5,
     },
     unreadText: {
         color: theme.colors.background,

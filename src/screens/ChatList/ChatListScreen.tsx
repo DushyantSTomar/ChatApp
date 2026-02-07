@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, FlatList, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
@@ -52,62 +53,114 @@ const generateMockConversations = (count: number): Conversation[] => {
 
 export const ChatListScreen: React.FC = () => {
     const navigation = useNavigation<NavigationProp>();
+
+    // Data State
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
+
+    // Pagination State
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
+
+    // UI State
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState<FilterType>('All');
 
+    // Initial Load
     useEffect(() => {
-        // Simulate network delay
-        const timer = setTimeout(() => {
-            setConversations(generateMockConversations(50));
-            setLoading(false);
-        }, 1000);
-
-        return () => clearTimeout(timer);
+        loadConversations(1, true);
     }, []);
+
+    const loadConversations = async (pageNum: number, shouldRefresh: boolean = false) => {
+        if (loadingMore) return;
+
+        try {
+            if (pageNum === 1) setLoading(true);
+            else setLoadingMore(true);
+
+            // Import dynamically or at top (assuming imported at top for this snippet)
+            const { getConversations } = require('../../api/chatApi');
+            const newConversations = await getConversations(pageNum, 10);
+
+            if (shouldRefresh) {
+                setConversations(newConversations);
+            } else {
+                setConversations(prev => [...prev, ...newConversations]);
+            }
+
+            setHasMore(newConversations.length === 10);
+            setPage(pageNum);
+        } catch (error) {
+            console.error('Failed to load conversations', error);
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+            setLoadingMore(false);
+        }
+    };
+
+    const handleRefresh = () => {
+        setRefreshing(true);
+        loadConversations(1, true);
+    };
+
+    const handleLoadMore = () => {
+        if (!loadingMore && hasMore && !loading && !searchQuery) { // Disable pagination during search for now
+            loadConversations(page + 1);
+        }
+    };
 
     const handlePress = (item: Conversation) => {
         navigation.navigate('ChatDetail', { chatId: item.id, name: item.user.name });
     };
 
+    // Client-side filtering/searching on loaded data
+    // In a real app, search usually hits an API endpoint. 
+    // For this requirement ("Replace mock list"), we'll filter standard list.
     const filteredConversations = conversations.filter(item => {
-        // 1. Filter by Search Query
         const query = searchQuery.toLowerCase();
         const matchesSearch = item.user.name.toLowerCase().includes(query) ||
             item.lastMessage.toLowerCase().includes(query);
 
         if (!matchesSearch) return false;
 
-        // 2. Filter by Active Filter
-        if (activeFilter === 'Unread') {
-            return (item.unreadCount || 0) > 0;
-        }
-        if (activeFilter === 'Groups') {
-            return item.isGroup === true;
-        }
+        if (activeFilter === 'Unread') return (item.unreadCount || 0) > 0;
+        if (activeFilter === 'Groups') return item.isGroup === true;
 
-        return true; // 'All'
+        return true;
     });
 
     const renderItem = ({ item }: { item: Conversation }) => (
         <ConversationRow item={item} onPress={handlePress} />
     );
 
+    const renderFooter = () => {
+        if (!loadingMore) return null;
+        return (
+            <View style={{ paddingVertical: 20 }}>
+                <Loader />
+            </View>
+        );
+    };
+
     const renderEmptyState = () => (
         <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-                {searchQuery ? 'No results found' : 'No chats found'}
+                {loading ? 'Loading chats...' : (searchQuery ? 'No results found' : 'No chats found')}
             </Text>
-            <Text style={styles.emptySubtext}>
-                {searchQuery
-                    ? 'Try a different search term'
-                    : `No conversations in "${activeFilter}"`}
-            </Text>
+            {!loading && (
+                <Text style={styles.emptySubtext}>
+                    {searchQuery
+                        ? 'Try a different search term'
+                        : `No conversations in "${activeFilter}"`}
+                </Text>
+            )}
         </View>
     );
 
-    if (loading) {
+    if (loading && !refreshing && page === 1) {
         return (
             <View style={styles.loadingContainer}>
                 <Loader />
@@ -116,11 +169,10 @@ export const ChatListScreen: React.FC = () => {
     }
 
     return (
-        <View style={styles.container}>
+        <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
             <View style={{
                 zIndex: 10,
                 backgroundColor: theme.colors.background,
-                // Soft shadow for "Sticky" feel over list
                 ...theme.shadows.medium,
             }}>
                 <SearchBar
@@ -136,13 +188,20 @@ export const ChatListScreen: React.FC = () => {
             </View>
             <FlatList
                 data={filteredConversations}
-                keyExtractor={item => item.id}
+                keyExtractor={(item) => item.id}
                 renderItem={renderItem}
                 contentContainerStyle={[
                     styles.listContent,
                     filteredConversations.length === 0 && { flex: 1 }
                 ]}
                 ListEmptyComponent={renderEmptyState}
+                // Pagination & Refresh
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.5}
+                ListFooterComponent={renderFooter}
+                // Performance
                 initialNumToRender={10}
                 maxToRenderPerBatch={10}
                 windowSize={5}
@@ -150,6 +209,6 @@ export const ChatListScreen: React.FC = () => {
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             />
-        </View>
+        </SafeAreaView>
     );
 };
