@@ -1,5 +1,5 @@
 import { client } from './client';
-import { Conversation } from '../types/chat';
+import { Conversation, Message } from '../types/chat';
 
 interface GetConversationsResponse {
     data: Conversation[];
@@ -55,6 +55,34 @@ export const sendMessage = async (conversationId: string | number, senderId: str
         if (error.response) {
             console.error('Validation Error Data:', JSON.stringify(error.response.data, null, 2));
         }
+        throw error;
+    }
+};
+
+export const getMessages = async (conversationId: string | number, page: number = 1, limit: number = 20): Promise<Message[]> => {
+    try {
+        const response = await client.get('/messages', {
+            params: {
+                conversation_id: parseInt(conversationId.toString(), 10),
+                page,
+                limit,
+            },
+        });
+
+        // Debug log
+        console.log('Fetched Messages:', JSON.stringify(response.data, null, 2));
+
+        const CURRENT_USER_ID = '1'; // Hardcoded for now as per plan
+
+        return response.data.map((msg: any) => ({
+            id: msg.id.toString(),
+            text: msg.content,
+            senderId: msg.sender.id.toString(),
+            timestamp: new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isMyMessage: msg.sender.id.toString() === CURRENT_USER_ID,
+        }));
+    } catch (error) {
+        console.error('Error fetching messages:', error);
         throw error;
     }
 };

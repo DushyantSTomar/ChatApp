@@ -85,7 +85,35 @@ export const ChatListScreen: React.FC = () => {
             const newConversations = await getConversations(pageNum, 10);
 
             if (shouldRefresh) {
-                setConversations(newConversations);
+                if (pageNum === 1) {
+                    const firstValidId = newConversations.length > 0 ? newConversations[0].id : '1';
+                    const demoConversations: Conversation[] = [
+                        {
+                            id: 'demo-user-2',
+                            user: { id: '2', name: 'User 2 (Demo)', avatar: 'https://api.dicebear.com/7.x/adventurer/png?seed=User2' },
+                            lastMessage: 'Tap here to chat as User 1',
+                            timestamp: 'Now',
+                            unreadCount: 0,
+                            isGroup: false,
+                        },
+                        {
+                            id: 'demo-user-1',
+                            user: { id: '1', name: 'User 1 (Demo)', avatar: 'https://api.dicebear.com/7.x/adventurer/png?seed=User1' },
+                            lastMessage: 'Tap here to chat as User 2',
+                            timestamp: 'Now',
+                            unreadCount: 0,
+                            isGroup: false,
+                        }
+                    ];
+                    // Store the valid ID in the demo object itself or just use it in handlePress?
+                    // Better to attach it to the object so we don't rely on array index later.
+                    // Actually, let's keep the ID as 'demo-user-x' to identify them, 
+                    // and find the valid ID from the state in handlePress.
+
+                    setConversations([...demoConversations, ...newConversations]);
+                } else {
+                    setConversations(newConversations);
+                }
             } else {
                 setConversations(prev => [...prev, ...newConversations]);
             }
@@ -113,7 +141,26 @@ export const ChatListScreen: React.FC = () => {
     };
 
     const handlePress = (item: Conversation) => {
-        navigation.navigate('ChatDetail', { chatId: item.id, name: item.user.name });
+        let initialUserId: 1 | 2 | undefined;
+        let targetChatId = item.id;
+
+        if (item.id === 'demo-user-2') {
+            initialUserId = 1;
+            // Use the first valid conversation ID if available, otherwise fallback to '1'
+            const firstRealConv = conversations.find(c => c.id !== 'demo-user-1' && c.id !== 'demo-user-2');
+            targetChatId = firstRealConv ? firstRealConv.id : '1';
+        }
+        if (item.id === 'demo-user-1') {
+            initialUserId = 2;
+            const firstRealConv = conversations.find(c => c.id !== 'demo-user-1' && c.id !== 'demo-user-2');
+            targetChatId = firstRealConv ? firstRealConv.id : '1';
+        }
+
+        navigation.navigate('ChatDetail', {
+            chatId: targetChatId,
+            name: item.user.name,
+            initialUserId: initialUserId
+        });
     };
 
     // Client-side filtering/searching on loaded data

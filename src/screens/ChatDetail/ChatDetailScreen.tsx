@@ -9,6 +9,7 @@ import { Message } from '../../types/chat';
 import { MessageList } from '../../components/MessageList/MessageList';
 import { MessageInput } from '../../components/MessageInput/MessageInput';
 import { BackArrowIcon } from '../../components/Icons/BackArrowIcon';
+import { getMessages, sendMessage } from '../../api/chatApi';
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -17,25 +18,33 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 
 type ChatDetailRouteProp = RouteProp<RootStackParamList, 'ChatDetail'>;
 
-const MOCK_MESSAGES: Message[] = [
-    { id: '1', text: 'Hey there!', senderId: 'u1', timestamp: '10:00 AM', isMyMessage: false },
-    { id: '2', text: 'Hi! How are you?', senderId: 'me', timestamp: '10:01 AM', isMyMessage: true },
-    { id: '3', text: 'I am doing great, thanks for asking.', senderId: 'u1', timestamp: '10:02 AM', isMyMessage: false },
-    { id: '4', text: 'Are we still meeting today?', senderId: 'u1', timestamp: '10:03 AM', isMyMessage: false },
-    { id: '5', text: 'Yes, absolutely!', senderId: 'me', timestamp: '10:05 AM', isMyMessage: true },
-];
+
 
 export const ChatDetailScreen: React.FC = () => {
     const route = useRoute<ChatDetailRouteProp>();
     const navigation = useNavigation();
-    const { chatId, name } = route.params;
+    const { chatId, name, initialUserId } = route.params;
 
     const [messages, setMessages] = useState<Message[]>([]);
     const [isSending, setIsSending] = useState(false);
+    const [currentUser, setCurrentUser] = useState<1 | 2>(initialUserId || 1);
+
+    const loadMessages = async () => {
+        try {
+            const data = await getMessages(chatId);
+            const simulatedMessages = data.map(msg => ({
+                ...msg,
+                isMyMessage: msg.senderId === currentUser.toString()
+            }));
+            setMessages(simulatedMessages);
+        } catch (error) {
+            console.error('Failed to load messages', error);
+        }
+    };
 
     useEffect(() => {
-        setMessages(MOCK_MESSAGES);
-    }, []);
+        loadMessages();
+    }, [chatId, currentUser]);
 
     const handleSend = async (text: string) => {
         if (!text.trim()) return;
@@ -44,35 +53,32 @@ export const ChatDetailScreen: React.FC = () => {
         const newMessage: Message = {
             id: tempId,
             text: text,
-            senderId: 'me',
+            senderId: currentUser.toString(),
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             isMyMessage: true
         };
 
         // Optimistic Update
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        setMessages(prev => [...prev, newMessage]);
+        setMessages(prev => [newMessage, ...prev]);
         setIsSending(true);
 
         try {
-            console.log('Sending Message:', { chatId, senderId: 1, text });
-            const { sendMessage } = require('../../api/chatApi');
-            const SENDER_ID = 1; // Temporary hardcoded valid ID
-            await sendMessage(chatId, SENDER_ID, text);
+            await sendMessage(chatId, currentUser, text);
         } catch (error) {
             console.error('Failed to send message', error);
-            // Optionally remove the message or show error
         } finally {
             setIsSending(false);
         }
     };
 
-    const [imageError, setImageError] = useState(false);
     const avatarUrl = `https://api.dicebear.com/7.x/adventurer/png?seed=${encodeURIComponent(name)}`;
 
     const handleGoBack = () => {
         navigation.goBack();
     };
+
+
 
     return (
         <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
@@ -94,7 +100,7 @@ export const ChatDetailScreen: React.FC = () => {
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
             >
-                <MessageList messages={messages} />
+                <MessageList messages={messages} inverted={true} />
                 <MessageInput onSend={handleSend} isSending={isSending} />
             </KeyboardAvoidingView>
         </SafeAreaView>

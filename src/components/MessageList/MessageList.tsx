@@ -6,12 +6,16 @@ import { styles } from './MessageList.styles';
 
 interface MessageListProps {
     messages: Message[];
+    inverted?: boolean;
 }
 
-export const MessageList: React.FC<MessageListProps> = ({ messages }) => {
+export const MessageList: React.FC<MessageListProps> = ({ messages, inverted = false }) => {
     const renderItem = ({ item, index }: { item: Message; index: number }) => {
-        const nextMessage = messages[index + 1];
-        const isNextSameSender = nextMessage && nextMessage.senderId === item.senderId;
+        // If inverted, check previous index (visually above)
+        // If normal, check next index (visually below)
+        const checkIndex = inverted ? index - 1 : index + 1;
+        const compareMessage = messages[checkIndex];
+        const isNextSameSender = compareMessage && compareMessage.senderId === item.senderId;
 
         return (
             <MessageBubble
@@ -38,7 +42,7 @@ export const MessageList: React.FC<MessageListProps> = ({ messages }) => {
             ]}
             style={styles.container}
             ListEmptyComponent={renderEmptyState}
-            inverted={false} // Depending on UX preference, chat apps often use inverted lists. For now, sticking to standard.
+            inverted={inverted}
         />
     );
 };
